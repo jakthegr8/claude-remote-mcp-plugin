@@ -4,7 +4,7 @@ A template for a Claude Code plugin whose logic lives on a server you control. T
 
 [![A 25-second explainer: a restaurant where the customer gets the dish but never sees the recipe](docs/explainer.gif)](docs/explainer.mp4)
 
-*The 25-second version. Click it for the full-quality video.*
+*The 25-second version. Click it for the full-quality video, with sound.*
 
 New here? Read the [friendly guide](GUIDE.md): how it works, how to run it, and how to explain it, in plain words.
 
@@ -33,3 +33,5 @@ Anyone who can read `server/workflow.py` has your prompts, so `server/` must sta
 ## Licence
 
 [MIT](LICENSE)
+
+The explainer video's music is by Sascha Ende at [ende.app](https://ende.app/en), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its sound effects are by [Kenney](https://kenney.nl/), under CC0.
