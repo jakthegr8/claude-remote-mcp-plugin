@@ -11,7 +11,7 @@ New here? Read the [friendly guide](GUIDE.md): how it works, how to run it, and 
 | Folder | What it is | Who sees it |
 |---|---|---|
 | [`plugin/`](plugin/README.md) | The Claude Code plugin: a manifest, an MCP connection, one pass-through skill. No logic. | Customers |
-| [`server/`](server/README.md) | The remote MCP server (Python, FastMCP): API-key check, per-customer rate limit, prompts, model calls. | Only you |
+| [`server/`](server/README.md) | The remote MCP server (Python, FastMCP): API-key check, per-customer rate limit and daily token budget, prompts, model calls. | Only you |
 
 ```
 Claude Code ── /pio-plugin:run ──> plugin ── HTTPS + Bearer key ──> server ── Claude API

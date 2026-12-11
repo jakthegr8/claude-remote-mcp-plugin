@@ -65,11 +65,11 @@ Say the customer types this in Claude Code:
 1. Claude Code opens the plugin's skill file. The skill says one thing: "send this request to the Pio server and show what comes back."
 2. Claude Code sends the request to your server. It attaches the customer's API key.
 3. The server's **guard** checks the key. Wrong key or no key: the server answers "401, not allowed" and stops.
-4. The server's **counter** checks how many orders this customer sent in the last minute. Too many: it answers "Rate limit exceeded" and stops. Nothing is spent.
+4. The server's **counters** check two things: how many orders this customer sent this minute, and how much they have used today. Over either limit: the server says so and stops. Nothing is spent.
 5. The server checks the request is not empty and not too big.
 6. The server opens the **recipe book**: it wraps the request in your hidden prompt.
 7. The server calls the Claude API with that hidden prompt. This is the chef cooking.
-8. The server sends back **only the final text**.
+8. The server checks the answer does not copy the recipe, then sends back **only the final text**.
 9. The customer's Claude shows that text.
 
 At no point does the hidden prompt travel to the customer.
@@ -98,8 +98,9 @@ The plugin reads two settings from the customer's computer:
 | File | What it does |
 |---|---|
 | `workflow.py` | **The secret recipe book.** The hidden prompt, the template, and the call to the Claude API. Your real logic goes here. |
-| `server.py` | The guard, the counter, and the one tool customers can call: `process_proprietary_workflow`. |
-| `test_server.py` | 8 automatic checks that the guard, the counter and the tool behave. |
+| `server.py` | The guard, the limits, and the one tool customers can call: `process_proprietary_workflow`. |
+| `counters.py` | Where the counts for the limits are kept: in memory, or in Redis when you run several copies of the server. |
+| `test_server.py`, `test_workflow.py`, `test_counters.py` | 30 automatic checks that the guard, the limits, the recipe check and the tool behave. |
 | `.env.example` | A sample settings file. You copy it to `.env` and fill it in. |
 | `Dockerfile` | A recipe for packing the server into a box that runs on any hosting company. |
 | `pyproject.toml`, `uv.lock` | The list of software the server needs, with exact versions. |
@@ -109,9 +110,13 @@ The server reads these settings:
 
 | Setting | Meaning |
 |---|---|
-| `PIO_API_KEYS` | The list of customers allowed in. Required. |
+| `PIO_API_KEYS` | The list of customers allowed in. Required, unless you use the file below. |
+| `PIO_API_KEYS_FILE` | The same list kept in a file, one customer per line. The server re-reads it after every edit, so no restart. |
 | `ANTHROPIC_API_KEY` | Your own key for the Claude API. It pays for the chef. Required. |
 | `PIO_RATE_LIMIT_PER_MINUTE` | Orders allowed per customer per minute. Default 10. |
+| `PIO_DAILY_TOKEN_BUDGET` | How much one customer may use per day, counted in tokens (the units the Claude API bills in). Default 2,000,000. |
+| `PIO_WORKFLOW_TIMEOUT_SECONDS` | How long one order may take before the server gives up. Default 300. |
+| `REDIS_URL` | Optional. The address of a Redis database, so several copies of the server share the same counts. |
 | `HOST`, `PORT` | Where the server listens. Defaults: `127.0.0.1` and `8000`. |
 
 ## 5. Run it on your own computer
@@ -196,7 +201,7 @@ You should get back a plan. In the first window, the server prints `workflow cal
 uv run pytest
 ```
 
-You should see `8 passed`.
+You should see `30 passed`.
 
 ## 6. Make it your own
 
@@ -212,7 +217,7 @@ You should see `8 passed`.
    On the host, set `PIO_API_KEYS` and `ANTHROPIC_API_KEY` as secrets, and make sure the address starts with `https://`.
 5. **Tell the plugin where the kitchen is.** In `plugin/.mcp.json`, replace `https://pio.example.com/mcp` with your server's address.
 6. **Publish only the `plugin/` folder** as its own public repository. That is what customers install.
-7. **Hand out membership cards.** Make a key for each customer (step 3 above). Add `name:hash` to `PIO_API_KEYS`, separated by commas, and restart the server.
+7. **Hand out membership cards.** Make a key for each customer (step 3 above). Add `name:hash` to `PIO_API_KEYS`, separated by commas, and restart the server. Or keep the list in a file and set `PIO_API_KEYS_FILE`: then you only edit the file, with no restart.
 
 What a customer then does:
 
@@ -226,7 +231,7 @@ export PIO_PLUGIN_API_KEY="pio_their_key_here"
 
 Then they restart Claude Code and type `/pio-plugin:run ...`.
 
-**To take a card away:** remove that customer's entry from `PIO_API_KEYS` and restart the server.
+**To take a card away:** remove that customer's entry from `PIO_API_KEYS` and restart the server. With `PIO_API_KEYS_FILE`, remove their line from the file: the card stops working at the next order.
 
 ## 7. The locks on the kitchen
 
@@ -235,17 +240,20 @@ Then they restart Claude Code and type `/pio-plugin:run ...`.
 | **Key check** | People without a card. The server refuses to even start if no cards are set up. |
 | **Fingerprints, not cards** | The server stores only a fingerprint (a SHA-256 hash) of each key. If someone steals the server's settings, they still do not have the keys. |
 | **Rate limit** | One customer sending a flood of orders. Only real orders are counted. A refused order costs you nothing. |
+| **Daily budget** | One customer running up your bill slowly. Each customer has a daily allowance of tokens. When it is used up, orders are refused until midnight UTC. |
+| **Time limit** | An order that never finishes. After 5 minutes the server gives up and says so. |
 | **Size limits** | Giant orders. A request is at most 20,000 characters, the extra context at most 200,000. |
 | **Error masking** | Accidents that would show your insides. If something breaks, the customer sees only "Error calling tool". |
 | **Text only** | The AI's private thinking is never sent back. Only its final answer is. |
+| **Recipe check** | An answer that copies the recipe. If the answer repeats 8 words in a row from your prompt, the server throws it away and says the request was declined. |
 
 ### What the locks do not do
 
 Be honest about these when you explain the project:
 
-- **An AI can be tricked into repeating parts of its instructions.** The example prompt tells it not to. That helps a lot, but it is not a guarantee. Never put passwords or other customers' data in a prompt.
-- **There is no spending cap.** The rate limit stops floods, not a slow drip. At 10 a minute, one customer can still send 14,400 orders a day, and you pay for each.
-- **The counter is kept in memory.** If you run two copies of the server, each one allows the full limit.
+- **An AI can be tricked into retelling its instructions in other words.** The example prompt tells it not to, and the recipe check catches a word-for-word copy. A reworded or translated copy still gets through. Never put passwords or other customers' data in a prompt.
+- **The daily budget can be passed by one order.** It is checked before each order starts. Orders already cooking are counted at a rough guess until they finish, so the most a customer can go over is the one order that crosses the line.
+- **The counts are kept in memory unless you set `REDIS_URL`.** If you run two copies of the server without Redis, each one allows the full limits. A restart also forgets the counts.
 - **Customers can see the outside of the tool:** its name, its description and its two inputs. They cannot see what happens inside.
 
 ## 8. How to explain it to others
@@ -260,12 +268,12 @@ Be honest about these when you explain the project:
 
 **To an engineer:**
 
-> The plugin ships a `.mcp.json` pointing at a remote Streamable HTTP MCP server, with a bearer key from an environment variable, plus one skill that forwards the request to a single tool. The server is Python with FastMCP. A custom `TokenVerifier` matches the SHA-256 of the bearer token against configured hashes. A sliding-window middleware limits `tools/call` per customer. The tool makes a server-side Claude API call with the proprietary system prompt and returns only the text blocks. It runs stateless, so it scales horizontally, and it ships with a Dockerfile.
+> The plugin ships a `.mcp.json` pointing at a remote Streamable HTTP MCP server, with the customer's bearer key, plus one skill that forwards the request to a single tool. The server is Python with FastMCP. A custom `TokenVerifier` matches the SHA-256 of the bearer token against configured hashes. A middleware enforces a per-customer rate limit and a daily token budget on `tools/call`, with counters in memory or in Redis. The tool streams a server-side Claude API call with the proprietary system prompt, and returns only the text blocks, after checking that they do not repeat the prompt. It runs stateless, so it scales horizontally, and it ships with a Dockerfile.
 
 ### Questions people ask
 
 **Can a customer read my prompt?**
-Not by looking at the plugin: it is not in there. The only route is tricking the AI into repeating it, which the prompt guards against but cannot fully rule out.
+Not by looking at the plugin: it is not in there. The only route is tricking the AI into repeating it. The prompt tells it not to, and the server withholds an answer that copies the prompt word for word. A reworded copy cannot be fully ruled out.
 
 **Why not just put the prompt in the skill file?**
 Because skill files are plain text on the customer's computer.
@@ -274,7 +282,7 @@ Because skill files are plain text on the customer's computer.
 Both sides pay for their own part. The customer pays for their Claude Code. You pay for the Claude API call your server makes.
 
 **What if a customer's key leaks?**
-Remove their entry from `PIO_API_KEYS`, restart, and give them a new key.
+Remove their entry from `PIO_API_KEYS`, restart, and give them a new key. With `PIO_API_KEYS_FILE` you only edit the file.
 
 **Does the customer's own Claude do the work?**
 No. It carries the request and shows the answer. Your server's AI call does the work.
@@ -290,16 +298,23 @@ The request they typed and any files or notes they pointed Claude at. Tell your 
 | Server exits with `bad entry` | An entry is not `name:hash`, or the hash is not 64 characters. | Make the key again with step 3 and paste the `hash:` line. |
 | `/mcp` in Claude Code shows `pio` failed, HTTP 401 | The key is missing or wrong. | Check `echo $PIO_PLUGIN_API_KEY`, then restart Claude Code. |
 | `Rate limit exceeded` | Too many orders in one minute. | Wait a minute, or raise `PIO_RATE_LIMIT_PER_MINUTE`. |
+| `Daily usage limit reached` | This customer has used today's allowance. | Wait until midnight UTC, or raise `PIO_DAILY_TOKEN_BUDGET`. |
+| `The service is busy. Try again in a minute.` | The Claude API was overloaded or unreachable, or the server could not reach Redis. | Try again. If it keeps happening, read the server's own window. |
+| `The request took too long` | The order ran past the time limit. | Send a shorter request, or raise `PIO_WORKFLOW_TIMEOUT_SECONDS`. |
+| `The request was declined` | The AI refused the request, or its answer copied the hidden prompt. | Rephrase the request. The server's own window says which of the two it was. |
 | `Error calling tool 'process_proprietary_workflow'` | Something broke inside the server. The detail is hidden on purpose. | Read the server's own window. Most often `ANTHROPIC_API_KEY` is wrong. |
 | Server runs in Docker but nothing can reach it | It is listening only inside the box. | Do not set `HOST` in `.env`. The Dockerfile sets it correctly. |
 
 ## 10. What has been tested
 
-- The 8 automatic checks pass.
+- The 30 automatic checks pass.
 - A running server refused a missing key and a wrong key, and accepted a right one.
 - Claude Code connected to the server through the plugin.
 - The rate limit refused the order past the limit, and did not count tool listings.
 - The Docker box was built and answered correctly.
+- Against a stand-in for the Claude API on the same machine: a normal order, a slow order with progress messages, an order that tried to copy the recipe, an overloaded API, and an order past the daily budget all behaved as described above.
+- Two copies of the server sharing one Redis refused the fourth order when the limit was three. With Redis stopped, orders were refused and not run for free.
+- A key removed from the keys file stopped working without a restart.
 
 **Not yet tested:** a real call to the Claude API. The machine this was built on had no Anthropic key, so step 8 of section 5 is the first real run. If it fails, start with the table in section 9.
 
