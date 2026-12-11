@@ -2,6 +2,8 @@
 
 A template for a Claude Code plugin whose logic lives on a server you control. The plugin is a thin shell. Your prompts, workflows and model calls stay on the server, so customers never see them.
 
+New here? Read the [friendly guide](GUIDE.md): how it works, how to run it, and how to explain it, in plain words.
+
 | Folder | What it is | Who sees it |
 |---|---|---|
 | [`plugin/`](plugin/README.md) | The Claude Code plugin: a manifest, an MCP connection, one pass-through skill. No logic. | Customers |
