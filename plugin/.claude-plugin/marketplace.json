@@ -1,0 +1,12 @@
+{
+  "name": "pio",
+  "description": "The Pio plugin for Claude Code.",
+  "owner": { "name": "Pio" },
+  "plugins": [
+    {
+      "name": "pio-plugin",
+      "source": "./",
+      "description": "Runs the Pio workflow on a hosted server. Needs a Pio API key."
+    }
+  ]
+}

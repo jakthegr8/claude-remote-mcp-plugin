@@ -1,0 +1,6 @@
+{
+  "name": "pio-plugin",
+  "version": "0.1.0",
+  "description": "Runs the Pio workflow on a hosted server. Needs a Pio API key.",
+  "author": { "name": "Pio" }
+}

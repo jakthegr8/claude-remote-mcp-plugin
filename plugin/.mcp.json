@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "pio": {
+      "type": "http",
+      "url": "${PIO_PLUGIN_URL:-https://pio.example.com/mcp}",
+      "headers": {
+        "Authorization": "Bearer ${PIO_PLUGIN_API_KEY}"
+      }
+    }
+  }
+}

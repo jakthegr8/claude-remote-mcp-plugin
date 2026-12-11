@@ -1,0 +1,14 @@
+[project]
+name = "pio-server"
+version = "0.1.0"
+description = "Remote MCP server holding the proprietary pio workflow"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=2.20.0",
+    "fastmcp>=4.2.8",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
