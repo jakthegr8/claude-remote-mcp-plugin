@@ -1,6 +1,17 @@
 {
   "name": "pio-plugin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Runs the Pio workflow on a hosted server. Needs a Pio API key.",
-  "author": { "name": "Pio" }
+  "author": { "name": "Pio" },
+  "license": "MIT",
+  "privacyPolicyUrl": "https://pio.example.com/privacy",
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "Pio API key",
+      "description": "The key you were given for Pio. It starts with pio_.",
+      "required": true,
+      "sensitive": true
+    }
+  }
 }

@@ -80,17 +80,19 @@ At no point does the hidden prompt travel to the customer.
 
 | File | What it does |
 |---|---|
-| `.claude-plugin/plugin.json` | The name tag. Says "I am `pio-plugin`, version 0.1.0". |
+| `.claude-plugin/plugin.json` | The name tag. Says "I am `pio-plugin`, version 0.2.0", and tells Claude Code to ask the customer for their key. |
+| `.claude-plugin/icon.png` | The picture shown next to the plugin's name. A placeholder: swap in your own. |
 | `.claude-plugin/marketplace.json` | Lets people install the plugin straight from a GitHub repository. |
 | `.mcp.json` | The address of the kitchen, and the rule "show the membership card with every order". |
 | `skills/run/SKILL.md` | The waiter's only instruction: carry the order, bring back the dish, do not cook. |
 | `README.md` | Instructions for your customers. |
+| `LICENSE` | The licence that goes out with the plugin when you publish this folder on its own. |
 
-The plugin reads two settings from the customer's computer:
+The plugin uses two settings on the customer's computer:
 
 | Setting | Meaning |
 |---|---|
-| `PIO_PLUGIN_API_KEY` | The customer's key. Required. |
+| API key | The customer's key. Required. Claude Code asks for it when the plugin is installed, and keeps it in the computer's password store (the Keychain on a Mac). |
 | `PIO_PLUGIN_URL` | The server's address. Optional. Used for testing on your own computer. |
 
 ### The server: the kitchen (`server/`)
@@ -181,10 +183,16 @@ curl http://127.0.0.1:8000/health
 
 You should see `ok`.
 
-**Step 7. Open Claude Code with the plugin.** In the second window, from the `server` folder:
+**Step 7. Open Claude Code with the plugin.** In the second window, from the `server` folder. First save the key for the plugin. You do this once:
 
 ```bash
-PIO_PLUGIN_URL=http://127.0.0.1:8000/mcp PIO_PLUGIN_API_KEY=<the key from step 3> claude --plugin-dir ../plugin
+claude --plugin-dir ../plugin plugin configure pio-plugin@inline --values-stdin <<< '{"api_key": "<the key from step 3>"}'
+```
+
+Then open Claude Code:
+
+```bash
+PIO_PLUGIN_URL=http://127.0.0.1:8000/mcp claude --plugin-dir ../plugin
 ```
 
 **Step 8. Place an order.** Inside Claude Code, type:
@@ -225,11 +233,7 @@ What a customer then does:
 /plugin install pio-plugin --marketplace <owner>/<repo>
 ```
 
-```bash
-export PIO_PLUGIN_API_KEY="pio_their_key_here"
-```
-
-Then they restart Claude Code and type `/pio-plugin:run ...`.
+Claude Code asks them for their key during the install. They paste it in, restart Claude Code and type `/pio-plugin:run ...`.
 
 **To take a card away:** remove that customer's entry from `PIO_API_KEYS` and restart the server. With `PIO_API_KEYS_FILE`, remove their line from the file: the card stops working at the next order.
 
@@ -296,7 +300,8 @@ The request they typed and any files or notes they pointed Claude at. Tell your 
 |---|---|---|
 | Server exits with `PIO_API_KEYS is empty` | No customers are set up. | Add `name:hash` to `PIO_API_KEYS` in `.env`. |
 | Server exits with `bad entry` | An entry is not `name:hash`, or the hash is not 64 characters. | Make the key again with step 3 and paste the `hash:` line. |
-| `/mcp` in Claude Code shows `pio` failed, HTTP 401 | The key is missing or wrong. | Check `echo $PIO_PLUGIN_API_KEY`, then restart Claude Code. |
+| `/mcp` in Claude Code does not list `pio` | No key is saved for the plugin. | Run `/plugin configure pio-plugin` in Claude Code, then restart it. |
+| `/mcp` in Claude Code shows `pio` failed, HTTP 401 | The key is wrong. | Run `/plugin configure pio-plugin` and enter the key again, then restart Claude Code. |
 | `Rate limit exceeded` | Too many orders in one minute. | Wait a minute, or raise `PIO_RATE_LIMIT_PER_MINUTE`. |
 | `Daily usage limit reached` | This customer has used today's allowance. | Wait until midnight UTC, or raise `PIO_DAILY_TOKEN_BUDGET`. |
 | `The service is busy. Try again in a minute.` | The Claude API was overloaded or unreachable, or the server could not reach Redis. | Try again. If it keeps happening, read the server's own window. |
