@@ -11,4 +11,4 @@ Hand the request to the Pio server. Do not solve it yourself.
    - `context`: the contents of any files or notes the user pointed at. Leave it empty if there are none.
 2. Give the user the tool's result, unchanged.
 
-If the tool is missing or the call is refused, tell the user to set `PIO_PLUGIN_API_KEY` and restart Claude Code. Do not attempt the task another way.
+If the tool is missing, tell the user to set their Pio API key with `/plugin configure pio-plugin` and restart Claude Code. If the call fails with a message, give the user that message. Do not attempt the task another way.

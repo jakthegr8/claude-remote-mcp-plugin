@@ -40,10 +40,14 @@ uv run pytest
 Try it from Claude Code with the local plugin:
 
 ```bash
-PIO_PLUGIN_URL=http://127.0.0.1:8000/mcp PIO_PLUGIN_API_KEY=<key> claude --plugin-dir ../plugin
+claude --plugin-dir ../plugin plugin configure pio-plugin@inline --values-stdin <<< '{"api_key": "<key>"}'
 ```
 
-Then type `/pio-plugin:run <a request>`.
+```bash
+PIO_PLUGIN_URL=http://127.0.0.1:8000/mcp claude --plugin-dir ../plugin
+```
+
+The first command saves the key for the plugin loaded from this folder. You run it once. Then type `/pio-plugin:run <a request>`.
 
 ## Deploy
 

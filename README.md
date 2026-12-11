@@ -25,7 +25,8 @@ The example product is called `pio`. Its prompt in `server/workflow.py` is a pla
 1. Copy it into a **private** repository of your own. This repository is public: never commit real prompts to it or to a public fork.
 2. Put your logic in `server/workflow.py` and deploy `server/`. See [`server/README.md`](server/README.md).
 3. Rename `pio` and `PIO_` to your product's name, and set your server's URL in `plugin/.mcp.json`.
-4. Publish **only the contents of `plugin/`** as a public repository for your customers.
+4. In `plugin/.claude-plugin/`, put your own privacy policy URL in `plugin.json` and your own icon at `icon.png` (a square PNG, 512 to 2048 px). The ones here are placeholders.
+5. Publish **only the contents of `plugin/`** as a public repository for your customers.
 
 Anyone who can read `server/workflow.py` has your prompts, so `server/` must stay private.
 

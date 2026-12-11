@@ -19,13 +19,19 @@ On older versions, in two steps:
 
 ## Set your API key
 
-The plugin reads your key from the `PIO_PLUGIN_API_KEY` environment variable. Add it to your shell profile (`~/.zshrc` or `~/.bashrc`), then restart Claude Code:
+When you install the plugin with `/plugin install` inside Claude Code, it asks for your Pio API key. Claude Code keeps the key in your system's secure storage (the Keychain on macOS), not in a settings file.
 
-```bash
-export PIO_PLUGIN_API_KEY="pio_your_key_here"
+To set or change the key later, run this inside Claude Code, then restart Claude Code:
+
+```
+/plugin configure pio-plugin@pio
 ```
 
-Claude Code must be started from a shell that has the variable set.
+If you install from a shell with `claude plugin install`, nothing asks for the key. Set it afterwards with the command above, or from the shell (Claude Code 2.1.285 or later):
+
+```bash
+claude plugin configure pio-plugin@pio --values-stdin <<< '{"api_key": "pio_your_key_here"}'
+```
 
 ## Use
 
@@ -39,9 +45,12 @@ You can also just ask Claude to "use Pio" for a task.
 
 Your request, plus any files or notes you point Claude at, go to the Pio server over HTTPS. Nothing else leaves your machine.
 
+Privacy policy: <https://pio.example.com/privacy>
+
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| `/mcp` shows `pio` as failed or needing authentication | `PIO_PLUGIN_API_KEY` is unset or wrong. Check with `echo $PIO_PLUGIN_API_KEY`, then restart Claude Code. |
+| `/mcp` does not list `pio` at all | No key is set yet. Run `/plugin configure pio-plugin@pio`, then restart Claude Code. |
+| `/mcp` shows `pio` as failed or needing authentication | The key is wrong. Run `/plugin configure pio-plugin@pio` and enter it again, then restart Claude Code. |
 | Key is set but still refused | The key was revoked or mistyped. Ask for a new one. |
