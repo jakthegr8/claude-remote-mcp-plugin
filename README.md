@@ -2,6 +2,10 @@
 
 A template for a Claude Code plugin whose logic lives on a server you control. The plugin is a thin shell. Your prompts, workflows and model calls stay on the server, so customers never see them.
 
+[![A 25-second explainer: a restaurant where the customer gets the dish but never sees the recipe](docs/explainer.gif)](docs/explainer.mp4)
+
+*The 25-second version. Click it for the full-quality video.*
+
 New here? Read the [friendly guide](GUIDE.md): how it works, how to run it, and how to explain it, in plain words.
 
 | Folder | What it is | Who sees it |
