@@ -6,6 +6,10 @@ A template for a Claude Code plugin whose logic lives on a server you control. T
 
 *The 25-second version. Click it for the full-quality video, with sound.*
 
+[![A 72-second demo: the plugin returns three bakery names, with the subtitle "Only the answer comes back"](docs/demo.jpg)](docs/demo.mp4)
+
+*The real thing in 72 seconds, with voice and subtitles: install the plugin, place an order, ask for the hidden prompt, try without a key, and read the live server log. Click to watch. Waiting times are shortened.*
+
 New here? Read the [friendly guide](GUIDE.md): how it works, how to run it, and how to explain it, in plain words.
 
 | Folder | What it is | Who sees it |
