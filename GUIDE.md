@@ -320,8 +320,9 @@ The request they typed and any files or notes they pointed Claude at. Tell your 
 - Against a stand-in for the Claude API on the same machine: a normal order, a slow order with progress messages, an order that tried to copy the recipe, an overloaded API, and an order past the daily budget all behaved as described above.
 - Two copies of the server sharing one Redis refused the fourth order when the limit was three. With Redis stopped, orders were refused and not run for free.
 - A key removed from the keys file stopped working without a restart.
+- On a server hosted on Azure, with a real Anthropic key: a normal order came back with a full plan, and an order asking for the hidden prompt was refused by the AI.
 
-**Not yet tested:** a real call to the Claude API. The machine this was built on had no Anthropic key, so step 8 of section 5 is the first real run. If it fails, start with the table in section 9.
+If your own first run fails, start with the table in section 9.
 
 ## 11. Small dictionary
 
