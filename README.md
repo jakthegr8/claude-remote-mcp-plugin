@@ -2,9 +2,13 @@
 
 A template for a Claude Code plugin whose logic lives on a server you control. The plugin is a thin shell. Your prompts, workflows and model calls stay on the server, so customers never see them.
 
-[![A 25-second explainer: a restaurant where the customer gets the dish but never sees the recipe](docs/explainer.gif)](docs/explainer.mp4)
+[![A 25-second explainer: a restaurant where the customer gets the dish but never sees the recipe](docs/explainer.gif)](docs/explainer.mp4?raw=true)
 
-*The 25-second version. Click it for the full-quality video, with sound.*
+*The 25-second version. Click it to download the full-quality video, with sound.*
+
+[![A 72-second demo: the plugin returns three bakery names, with the subtitle "Only the answer comes back"](docs/demo.gif)](docs/demo.mp4?raw=true)
+
+*The real thing in 72 seconds, with subtitles: install the plugin, place an order, ask for the hidden prompt, try without a key, and read the live server log. Click it to download the full-quality video with the voice. Waiting times are shortened.*
 
 New here? Read the [friendly guide](GUIDE.md): how it works, how to run it, and how to explain it, in plain words.
 
@@ -52,6 +56,12 @@ flowchart TD
 2. **The server checks the key and the limits first.** A refused request never reaches the model, so it costs you nothing.
 3. **Your hidden prompt is added on the server**, and the server calls the Claude API with your own key.
 4. **The answer is checked before it leaves.** An answer that copies your prompt word for word is withheld. A reworded copy can still get through.
+
+The same path through the code:
+
+[![A code walkthrough in 2 minutes 10 seconds: it follows one request through the plugin and server files, with the lines highlighted](docs/walkthrough.gif)](docs/walkthrough.mp4?raw=true)
+
+*A code walkthrough in 2 minutes 10 seconds, with subtitles. Click it to download the full-quality video with the voice.*
 
 ## Use this template
 
