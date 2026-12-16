@@ -57,6 +57,12 @@ flowchart TD
 3. **Your hidden prompt is added on the server**, and the server calls the Claude API with your own key.
 4. **The answer is checked before it leaves.** An answer that copies your prompt word for word is withheld. A reworded copy can still get through.
 
+The same path through the code:
+
+[![A code walkthrough in 2 minutes 10 seconds: it follows one request through the plugin and server files, with the lines highlighted](docs/walkthrough.gif)](docs/walkthrough.mp4?raw=true)
+
+*A code walkthrough in 2 minutes 10 seconds, with subtitles. Click it to download the full-quality video with the voice.*
+
 ## Use this template
 
 1. Copy it into a **private** repository of your own. This repository is public: never commit real prompts to it or to a public fork.
