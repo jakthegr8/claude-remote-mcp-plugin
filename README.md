@@ -24,16 +24,16 @@ The example product is called `pio`. Its prompt in `server/workflow.py` is a pla
 
 ```mermaid
 flowchart TD
-    ask["Customer types<br/>/pio-plugin:run + a request"] --> send["Claude Code sends<br/>the request and API key"]
+    ask["Customer types /pio-plugin:run + a request"] --> send["Claude Code sends the request and API key"]
     send -->|HTTPS| key
 
     subgraph private["Your server"]
         key{"Is the API key valid?"}
-        key -->|Yes| limits{"Within the minute limit<br/>and the daily budget?"}
-        limits -->|Yes| wrap["Wrap the request<br/>in your hidden prompt"]
+        key -->|Yes| limits{"Within the minute limit and the daily budget?"}
+        limits -->|Yes| wrap["Wrap the request in your hidden prompt"]
         wrap --> model["Call the Claude API"]
-        model --> count["Count the tokens<br/>and log the call"]
-        count --> check{"Did the model refuse,<br/>or copy the prompt?"}
+        model --> count["Count the tokens and log the call"]
+        count --> check{"Did the model refuse, or copy the prompt?"}
     end
 
     check -->|No| answer["Customer sees the answer"]
