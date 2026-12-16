@@ -2,13 +2,13 @@
 
 A template for a Claude Code plugin whose logic lives on a server you control. The plugin is a thin shell. Your prompts, workflows and model calls stay on the server, so customers never see them.
 
-[![A 25-second explainer: a restaurant where the customer gets the dish but never sees the recipe](docs/explainer.gif)](docs/explainer.mp4)
+[![A 25-second explainer: a restaurant where the customer gets the dish but never sees the recipe](docs/explainer.gif)](docs/explainer.mp4?raw=true)
 
-*The 25-second version. Click it for the full-quality video, with sound.*
+*The 25-second version. Click it to download the full-quality video, with sound.*
 
-[![A 72-second demo: the plugin returns three bakery names, with the subtitle "Only the answer comes back"](docs/demo.jpg)](docs/demo.mp4)
+[![A 72-second demo: the plugin returns three bakery names, with the subtitle "Only the answer comes back"](docs/demo.gif)](docs/demo.mp4?raw=true)
 
-*The real thing in 72 seconds, with voice and subtitles: install the plugin, place an order, ask for the hidden prompt, try without a key, and read the live server log. Click to watch. Waiting times are shortened.*
+*The real thing in 72 seconds, with subtitles: install the plugin, place an order, ask for the hidden prompt, try without a key, and read the live server log. Click it to download the full-quality video with the voice. Waiting times are shortened.*
 
 New here? Read the [friendly guide](GUIDE.md): how it works, how to run it, and how to explain it, in plain words.
 
